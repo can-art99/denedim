@@ -147,3 +147,6 @@ textarea{min-height:76px;resize:vertical}
 .acts{display:grid;gap:8px;margin-top:14px}
 .btn.danger{background:transparent;color:light-dark(#b3261e,#ff8a80);border:1px solid currentColor}
 .sheet a{color:var(--ok)}
+.pw{position:relative;display:block}.pw input{padding-right:52px}
+.pwt{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mut);cursor:pointer;display:grid;place-items:center;border-radius:10px}
+.pwt[aria-pressed=true]{color:var(--acc)}.pwt[aria-pressed=true]::after{content:"";position:absolute;width:22px;height:2px;background:currentColor;transform:rotate(-40deg);border-radius:1px}

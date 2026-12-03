@@ -60,7 +60,7 @@ function authSheet(mode = 'in', note = '') {
   <div class="tabs"><button type="button" data-mode="in" aria-pressed="${mode === 'in'}">Giriş</button><button type="button" data-mode="up" aria-pressed="${mode === 'up'}">Kayıt ol</button></div>
   <form class="fl" id="authf" data-mode="${mode}">
    <label>E-posta<input class="f" id="ae" type="email" autocomplete="email" required></label>
-   <label>Şifre<input class="f" id="ap" type="password" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>
+   <label>Şifre<span class="pw"><input class="f" id="ap" type="password" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required><button class="pwt" type="button" id="pwt" aria-label="Şifreyi göster" aria-pressed="false">${ic('eye')}</button></span></label>
    ${mode === 'up' ? `<label class="chk"><input type="checkbox" id="aterms" required><span>18 yaşından büyüğüm ve <a href="${base}kullanim-sartlari/" target="_blank">Kullanım Şartları</a>'nı kabul ediyorum.</span></label>` : ''}
    <button class="btn" type="submit">${mode === 'in' ? 'Giriş yap' : 'Kayıt ol'}</button>
   </form><div id="amsg"></div>
@@ -68,6 +68,8 @@ function authSheet(mode = 'in', note = '') {
   setTimeout(() => $('#ae')?.focus(), 50);
 }
 document.addEventListener('click', e => {
+  const t = e.target.closest('#pwt');
+  if (t) { e.preventDefault(); const i = $('#ap'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; t.setAttribute('aria-pressed', show); t.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster'); i.focus(); return; }
   const b = e.target.closest('[data-mode]'); if (b && b.tagName === 'BUTTON') authSheet(b.dataset.mode);
 });
 document.addEventListener('submit', async e => {
