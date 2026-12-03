@@ -112,13 +112,18 @@ document.addEventListener('click', async e => {
   const q = $('#q'), box = $('#sres'), bar = $('#bar1');
   $('#sbtn').addEventListener('click', () => { bar.classList.add('s'); q.focus(); });
   $('#sx').addEventListener('click', e => { e.preventDefault(); bar.classList.remove('s'); q.value = ''; box.hidden = true; });
-  const low = s => s.toLocaleLowerCase('tr');
+  const low = s => s.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/â/g, 'a');
   q.addEventListener('input', () => {
     const v = low(q.value.trim());
     if (!v) { box.hidden = true; return; }
-    const r = window.IDX.filter(x => low(x.t).includes(v)).slice(0, 8);
-    box.innerHTML = r.length ? r.map(x => `<a href="${base}${esc(x.s)}/"><span>${esc(x.t)}</span><small>${esc(x.c)}</small></a>`).join('')
-      : `<a href="${base}"><span>Bu dert henüz yok</span><small>Tümünü gör</small></a>`;
+    const byTitle = [], byMethod = [];
+    for (const x of window.IDX) {
+      if (low(x.t).includes(v)) byTitle.push({ x });
+      else { const m = (x.m || []).find(n => low(n).includes(v)); if (m) byMethod.push({ x, m }); }
+    }
+    const r = [...byTitle, ...byMethod].slice(0, 8);
+    box.innerHTML = r.length ? r.map(({ x, m }) => `<a href="${base}${esc(x.s)}/"><span>${esc(x.t)}</span><small>${m ? `<span class="hit">${esc(m)}</span>` : esc(x.c)}</small></a>`).join('')
+      : `<p>“${esc(q.value.trim())}” için bir şey bulamadık. Başka bir kelimeyle dene.</p>`;
     box.hidden = false;
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = box.querySelector('a'); if (a && !box.hidden) location.href = a.href; } });

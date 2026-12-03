@@ -44,7 +44,7 @@ const icons = fs.readFileSync('src/icons.svg', 'utf8').replace('</svg>',
 const css = fs.readFileSync('src/style.css', 'utf8');
 const app = fs.readFileSync('src/app.js', 'utf8');
 const V = hash(css + app);
-const IDX = cats.flatMap(c => c.problems.map(p => ({ t: p.title, s: p.slug, c: c.name })));
+const IDX = cats.flatMap(c => c.problems.map(p => ({ t: p.title, s: p.slug, c: c.name, m: p.methods.map(m => m.name) })));
 
 const VB = [['y', 'up', 'Yaradı'], ['b', 'mid', 'Biraz'], ['n', 'down', 'Yaramadı']];
 const legend = `<div class="legend">${VB.map(([c, i, l]) => `<span class="${c}">${ic(i)}${l}</span>`).join('')}</div>`;
