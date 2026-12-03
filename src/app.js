@@ -61,10 +61,10 @@ function authSheet(mode = 'in', note = '') {
   <form class="fl" id="authf" data-mode="${mode}">
    <label>E-posta<input class="f" id="ae" type="email" autocomplete="email" required></label>
    <label>Şifre<span class="pw"><input class="f" id="ap" type="password" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required><button class="pwt" type="button" id="pwt" aria-label="Şifreyi göster" aria-pressed="false">${ic('eye')}</button></span></label>
-   ${mode === 'up' ? `<label class="chk"><input type="checkbox" id="aterms" required><span>18 yaşından büyüğüm ve <a href="${base}kullanim-sartlari/" target="_blank">Kullanım Şartları</a>'nı kabul ediyorum.</span></label>` : ''}
+   ${mode === 'up' ? `<label class="chk"><input type="checkbox" id="aterms" required><span>18 yaşından büyüğüm ve <a href="${base}kullanim-sartlari/">Kullanım Şartları</a>'nı kabul ediyorum.</span></label>` : ''}
    <button class="btn" type="submit">${mode === 'in' ? 'Giriş yap' : 'Kayıt ol'}</button>
   </form><div id="amsg"></div>
-  <p class="muted" style="margin:14px 0 0">${mode === 'up' ? `Kişisel verilerin <a href="${base}kvkk/" target="_blank">KVKK Aydınlatma Metni</a>'ne göre işlenir. ` : ''}Oyların anonim görünür; e-postan kimseyle paylaşılmaz.</p>`);
+  <p class="muted" style="margin:14px 0 0">${mode === 'up' ? `Kişisel verilerin <a href="${base}kvkk/">KVKK Aydınlatma Metni</a>'ne göre işlenir. ` : ''}Oyların anonim görünür; e-postan kimseyle paylaşılmaz.</p>`);
   setTimeout(() => $('#ae')?.focus(), 50);
 }
 document.addEventListener('click', e => {
@@ -111,7 +111,7 @@ function needHealth(fn) {
    <li>adın veya e-postan olmadan toplu sonuçlarda kullanılır,</li>
    <li>Supabase'in Almanya'daki sunucularında tutulur.</li></ul>
    <p style="margin:8px 0 0">İsteğe bağlıdır. Vermezsen diğer kategorileri kullanmaya devam edersin. İstediğin zaman hesap menüsünden geri alabilirsin; o zaman bu kayıtlar silinir.</p></div>
-  <p class="muted" style="margin:0">Tam metin: <a href="${base}acik-riza/" target="_blank">Açık Rıza Metni</a></p>
+  <p class="muted" style="margin:0">Tam metin: <a href="${base}acik-riza/">Açık Rıza Metni</a></p>
   <div class="acts"><button class="btn" type="button" id="hyes">Okudum, onaylıyorum</button><button class="btn soft" type="button" data-close>Vazgeç</button></div>`);
   return false;
 }
@@ -348,10 +348,13 @@ function trackPage() {
   return { refresh: load };
 }
 
-/* ---------- Yasal sayfalarda Kapat ---------- */
-document.getElementById('back')?.addEventListener('click', e => {
-  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
-});
+/* ---------- Yasal sayfalarda Kapat: en son bakılan site sayfasına dön ---------- */
+(() => {
+  const back = document.getElementById('back');
+  if (!back) { try { sessionStorage.setItem('dn_last', location.href); } catch (_) {} return; }
+  let last = null; try { last = sessionStorage.getItem('dn_last'); } catch (_) {}
+  if (last) back.href = last;
+})();
 
 /* ---------- Ana sayfa: kategori filtresi ---------- */
 function homeFilter() {
