@@ -2,12 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import legalPages, { GUNCELLEME } from './src/legal.mjs';
 
 const SB_URL = process.env.SB_URL || 'https://pudvhutasugdkwsklnlc.supabase.co';
 const SB_KEY = process.env.SB_KEY || 'sb_publishable_GFP_fz5EM1spzcPwJuTBHg_oaUTP0S4';
 const SITE = (process.env.SITE_URL || 'https://can-art99.github.io/denedim').replace(/\/$/, '');
 const BASE = new URL(SITE + '/').pathname; // örn. /denedim/
 const OUT = 'dist';
+const CONTACT = process.env.CONTACT || 'denedimapp@gmail.com';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const js = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -68,8 +70,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta name="apple-mobile-web-app-title" content="Denedim"><meta name="application-name" content="Denedim">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta property="og:image" content="${SITE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="${BASE}fonts/plus-jakarta-sans-latin-ext-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${BASE}assets/fonts.css?v=1">
 <link rel="stylesheet" href="${BASE}assets/style.css?v=${V}">
 </head>
 <body class="${process.env.HDR || 'v1'}">
@@ -85,7 +87,8 @@ ${icons}
  ${chips ? `<nav class="chips" aria-label="Sorunlar">${chips}</nav>` : '<div style="height:12px"></div>'}
 </div></div>
 <div class="wrap"><main id="main">${body}</main>
-<p class="warn">Buradakiler kullanıcı deneyimidir; tıbbi, veteriner ya da teknik tavsiye değildir. Sağlık şikâyetin sürüyor veya ağırlaşıyorsa doktora başvur, acil durumda 112'yi ara.</p></div>
+<p class="warn">Buradakiler kullanıcı deneyimidir; tıbbi, veteriner ya da teknik tavsiye değildir. Sağlık şikâyetin sürüyor veya ağırlaşıyorsa doktora başvur, acil durumda 112'yi ara.</p>
+<footer class="foot"><a href="${BASE}kullanim-sartlari/">Kullanım Şartları</a><a href="${BASE}kvkk/">KVKK Aydınlatma</a><a href="${BASE}acik-riza/">Açık Rıza</a><a href="${BASE}gizlilik/">Gizlilik ve Çerezler</a><a href="${BASE}iletisim/">İletişim</a><span>© ${new Date().getFullYear()} Denedim</span></footer></div>
 <div id="sheet"></div>
 <script>window.DN=${js({ url: SB_URL, key: SB_KEY, base: BASE })};window.IDX=${js(IDX)};${pb ? `window.PB=${js(pb)};` : ''}</script>
 <script src="${BASE}assets/supabase.js?v=2.49.4"></script>
@@ -103,6 +106,9 @@ function write(rel, html) {
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets/style.css'), css);
+fs.copyFileSync('src/fonts.css', path.join(OUT, 'assets/fonts.css'));
+fs.mkdirSync(path.join(OUT, 'fonts'), { recursive: true });
+for (const f of fs.readdirSync('src/fonts')) fs.copyFileSync(path.join('src/fonts', f), path.join(OUT, 'fonts', f));
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), app);
 fs.copyFileSync('src/vendor/supabase.js', path.join(OUT, 'assets/supabase.js'));
 for (const f of fs.readdirSync('src/brand')) fs.copyFileSync(path.join('src/brand', f), path.join(OUT, 'assets', f));
@@ -138,7 +144,7 @@ for (const c of cats) for (const p of c.problems) {
     desc: `${names.slice(0, 4).join(', ')}… ${p.title} için hangisi gerçekten işe yaradı? İnsanların deneyimlerine bak, kendi deneyimini paylaş.`,
     path: `${p.slug}/`, cat: c.id,
     chips: c.problems.map(q => `<a class="chip" href="${BASE}${q.slug}/"${q.id === p.id ? ' aria-current="page"' : ''}>${esc(q.title)}</a>`).join(''),
-    pb: { id: p.id, title: p.title, methods: p.methods },
+    pb: { id: p.id, title: p.title, methods: p.methods, health: c.slug === 'saglik' },
     body: `<div class="head"><div><h1 class="t">${esc(p.title)}</h1><p class="meta"><a href="${BASE}#${c.slug}">${esc(c.name)}</a> · <span id="pmeta">${p.methods.length} yöntem</span></p></div>${legend}</div>
 <div id="tip"><p class="tip">Denediklerini oyla. Yeni deneyeceksen <b>Şimdi deniyorum</b> de, ertesi gün sana soralım.</p></div>
 <div class="list" id="list">${rows}</div>
@@ -159,11 +165,18 @@ write('takibim/index.html', shell({
   body: `<div class="head"><div><h1 class="t">Takibim</h1><p class="meta">Denemeye başladığın yöntemleri ertesi gün, sonuç belliyken soruyoruz. Bu cevaplar <b>takipli</b> sayılır ve daha güvenilirdir.</p></div></div><div id="trk-page"><p class="muted">Yükleniyor…</p></div>`,
 }));
 
+// Yasal sayfalar
+const LEGAL = legalPages({ CONTACT, BASE });
+for (const L of LEGAL) write(`${L.slug}/index.html`, shell({
+  title: `${L.title} — Denedim`, desc: L.desc, path: `${L.slug}/`,
+  body: `<article class="prose"><h1 class="t">${esc(L.title)}</h1>${L.html}<p class="muted">Son güncelleme: ${GUNCELLEME}</p></article>`,
+}));
+
 // 404, sitemap, robots
 write('404.html', shell({ title: 'Sayfa bulunamadı — Denedim', desc: 'Sayfa bulunamadı.', path: '404.html', noindex: true,
   body: `<div class="emp"><h1 class="t">Bu sayfa yok</h1><p>Aradığın derdi yukarıdaki arama kutusuna yazabilirsin.</p><p><a class="btn" href="${BASE}">Ana sayfa</a></p></div>` }));
 const today = new Date().toISOString().slice(0, 10);
-write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...cats.flatMap(c => c.problems.map(p => p.slug + '/'))].map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...cats.flatMap(c => c.problems.map(p => p.slug + '/')), ...LEGAL.map(l => l.slug + '/')].map(u => `<url><loc>${SITE}/${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
 console.log(`Bitti: ${cats.length} kategori, ${total} sorun → ${OUT}/ (base ${BASE})`);

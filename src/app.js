@@ -9,6 +9,13 @@ const DUR = ['Birkaç saat', '1 gün', '2-3 gün', 'Hâlâ sürüyor'];
 const MIN = 10; // yüzde göstermek için gereken en az deneyim
 let user = null;
 let afterLogin = null;
+let healthOK = false;
+async function loadConsent() {
+  healthOK = false;
+  if (!user) return;
+  const { data } = await sb.from('dn_consents').select('health_at').maybeSingle();
+  healthOK = !!data?.health_at;
+}
 
 function toast(t) {
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = t;
@@ -35,6 +42,7 @@ function trErr(e) {
   if (/Password should be/i.test(m)) return 'Şifre en az 6 karakter olmalı.';
   if (/rate limit/i.test(m)) return 'Çok fazla deneme yapıldı, biraz sonra tekrar dene.';
   if (/duplicate key/i.test(m)) return 'Bu zaten kayıtlı.';
+  if (/SAGLIK_RIZA_GEREKLI/.test(m)) return 'Sağlık kategorisi için önce onay vermen gerekiyor.';
   return m;
 }
 
@@ -53,9 +61,10 @@ function authSheet(mode = 'in', note = '') {
   <form class="fl" id="authf" data-mode="${mode}">
    <label>E-posta<input class="f" id="ae" type="email" autocomplete="email" required></label>
    <label>Şifre<input class="f" id="ap" type="password" minlength="6" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}" required></label>
+   ${mode === 'up' ? `<label class="chk"><input type="checkbox" id="aterms" required><span>18 yaşından büyüğüm ve <a href="${base}kullanim-sartlari/" target="_blank">Kullanım Şartları</a>'nı kabul ediyorum.</span></label>` : ''}
    <button class="btn" type="submit">${mode === 'in' ? 'Giriş yap' : 'Kayıt ol'}</button>
   </form><div id="amsg"></div>
-  <p class="muted" style="margin:14px 0 0">Oyların anonim görünür; e-postan kimseyle paylaşılmaz.</p>`);
+  <p class="muted" style="margin:14px 0 0">${mode === 'up' ? `Kişisel verilerin <a href="${base}kvkk/" target="_blank">KVKK Aydınlatma Metni</a>'ne göre işlenir. ` : ''}Oyların anonim görünür; e-postan kimseyle paylaşılmaz.</p>`);
   setTimeout(() => $('#ae')?.focus(), 50);
 }
 document.addEventListener('click', e => {
@@ -72,6 +81,7 @@ document.addEventListener('submit', async e => {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       sheet(''); toast('Giriş yapıldı');
+      user = (await sb.auth.getUser()).data.user; await loadConsent();
       const f = afterLogin; afterLogin = null; f && f();
     } else {
       const { data, error } = await sb.auth.signUp({ email, password, options: { data: { site: 'denedim' }, emailRedirectTo: location.href } });
@@ -88,6 +98,31 @@ function needLogin(fn, note) {
   return false;
 }
 
+/* ---------- Sağlık verisi açık rızası ---------- */
+function needHealth(fn) {
+  if (!window.PB?.health || healthOK) return true;
+  afterHealth = fn;
+  sheet(`<div class="sh"><h2>Sağlık verisi onayı</h2><button class="x" data-close aria-label="Kapat">${ic('close')}</button></div>
+  <p style="margin:10px 0 0">Sağlık kategorisindeki oyların ve notların bir sağlık sorunu yaşadığını gösterebilir. KVKK'ya göre bunları ancak açık rızanla işleyebiliriz.</p>
+  <div class="rz"><b>Onay verirsen:</b><ul>
+   <li>Sağlık kategorisindeki oyların, takiplerin ve notların hesabınla birlikte saklanır,</li>
+   <li>adın veya e-postan olmadan toplu sonuçlarda kullanılır,</li>
+   <li>Supabase'in Almanya'daki sunucularında tutulur.</li></ul>
+   <p style="margin:8px 0 0">İsteğe bağlıdır. Vermezsen diğer kategorileri kullanmaya devam edersin. İstediğin zaman hesap menüsünden geri alabilirsin; o zaman bu kayıtlar silinir.</p></div>
+  <p class="muted" style="margin:0">Tam metin: <a href="${base}acik-riza/" target="_blank">Açık Rıza Metni</a></p>
+  <div class="acts"><button class="btn" type="button" id="hyes">Okudum, onaylıyorum</button><button class="btn soft" type="button" data-close>Vazgeç</button></div>`);
+  return false;
+}
+let afterHealth = null;
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#hyes')) return;
+  const { error } = await sb.rpc('dn_give_health_consent');
+  if (error) return toast(trErr(error));
+  healthOK = true; sheet(''); toast('Onayın kaydedildi');
+  const f = afterHealth; afterHealth = null; f && f();
+});
+const gate = (fn, note) => needLogin(() => needHealth(fn) && fn(), note) && needHealth(fn);
+
 /* ---------- Üst bar ---------- */
 async function hdr() {
   $('#acct').innerHTML = ic('user') + (user ? '' : '<span class="t">Giriş</span>');
@@ -101,7 +136,24 @@ $('#acct').addEventListener('click', () => {
   if (!user) return authSheet('in');
   sheet(`<div class="sh"><h2>Hesabım</h2><button class="x" data-close aria-label="Kapat">${ic('close')}</button></div>
   <p class="muted">${esc(user.email)}</p>
-  <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn soft" href="${base}takibim/">${ic('clock')}Takibim</a><button class="btn" id="logout" type="button">Çıkış yap</button></p>`);
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn soft" href="${base}takibim/">${ic('clock')}Takibim</a><button class="btn" id="logout" type="button">Çıkış yap</button></p>
+  <h2 style="margin:22px 0 6px;font-size:16px">Verilerin</h2>
+  <div class="acts">${healthOK ? '<button class="btn danger" type="button" id="hno">Sağlık rızamı geri çek</button>' : ''}<button class="btn danger" type="button" id="delme">Denedim verilerimi sil</button></div>
+  <p class="muted" style="margin:12px 0 0"><a href="${base}kvkk/">KVKK Aydınlatma</a> · <a href="${base}acik-riza/">Açık Rıza</a> · <a href="${base}iletisim/">İletişim</a></p>`);
+});
+function confirmSheet(title, text, btn, rpc, done) {
+  sheet(`<div class="sh"><h2>${title}</h2><button class="x" data-close aria-label="Kapat">${ic('close')}</button></div>
+  <p style="margin:10px 0 0">${text}</p>
+  <div class="acts"><button class="btn danger" type="button" id="cfy">${btn}</button><button class="btn soft" type="button" data-close>Vazgeç</button></div>`);
+  $('#cfy').addEventListener('click', async () => {
+    const { error } = await sb.rpc(rpc);
+    if (error) return toast(trErr(error));
+    sheet(''); toast(done); await loadConsent(); page?.refresh(); hdr();
+  });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#hno')) confirmSheet('Sağlık rızasını geri çek', 'Sağlık kategorisindeki <b>tüm oyların, takiplerin ve notların silinecek</b>. Bu geri alınamaz. Diğer kategorilerdeki kayıtların kalır.', 'Geri çek ve sil', 'dn_withdraw_health_consent', 'Rızan geri alındı, sağlık kayıtların silindi');
+  if (e.target.closest('#delme')) confirmSheet('Denedim verilerini sil', 'Denedim\'deki <b>tüm oyların, takiplerin, notların ve onayların silinecek</b>. Bu geri alınamaz. Giriş hesabın İkilem ile ortak olduğu için silinmez; onu da sildirmek istersen İletişim sayfasındaki adrese yaz.', 'Hepsini sil', 'dn_delete_my_data', 'Denedim verilerin silindi');
 });
 document.addEventListener('click', async e => {
   if (e.target.closest('#logout')) { await sb.auth.signOut(); sheet(''); toast('Çıkış yapıldı'); }
@@ -210,12 +262,12 @@ function problemPage() {
 
   document.addEventListener('click', async e => {
     const b = e.target.closest('.vb button');
-    if (b && !b.disabled) { const mid = +b.parentElement.dataset.k, v = b.dataset.v; if (needLogin(() => vote(mid, v))) vote(mid, v); return; }
+    if (b && !b.disabled) { const mid = +b.parentElement.dataset.k, v = b.dataset.v, go = () => vote(mid, v); if (gate(go)) go(); return; }
     const t = e.target.closest('.try[data-t]');
     if (t) {
       const mid = +t.dataset.t;
       const go = async () => { const { error } = await sb.rpc('dn_start_trial', { p_method: mid }); if (error) return toast(trErr(error)); toast('Takibe alındı, ertesi gün soracağız'); await load(); hdr(); };
-      if (needLogin(go, 'Takip başlatmak için giriş yap.')) go();
+      if (gate(go, 'Takip başlatmak için giriş yap.')) go();
       return;
     }
     if (e.target.closest('#see')) { st.open = true; render(); scrollTo({ top: 0, behavior: 'smooth' }); return; }
@@ -229,7 +281,7 @@ function problemPage() {
     if (s) {
       const id = +s.dataset.sup;
       const go = async () => { const { error } = await sb.rpc('dn_support', { p_sugg: id }); if (error) return toast(trErr(error)); loadSide(); };
-      if (needLogin(go, 'Desteklemek için giriş yap.')) go();
+      if (gate(go, 'Desteklemek için giriş yap.')) go();
     }
   });
   document.addEventListener('submit', async e => {
@@ -237,13 +289,13 @@ function problemPage() {
       e.preventDefault();
       const name = $('#addi').value.trim(); if (name.length < 2) return;
       const go = async () => { const { error } = await sb.rpc('dn_suggest', { p_problem: P.id, p_name: name }); if (error) return toast(trErr(error)); $('#addi').value = ''; toast('Önerin eklendi'); loadSide(); };
-      if (needLogin(go, 'Yöntem önermek için giriş yap.')) go();
+      if (gate(go, 'Yöntem önermek için giriş yap.')) go();
     }
     if (e.target.id === 'notef') {
       e.preventDefault();
       const body = $('#notei').value.trim(); if (body.length < 3) return toast('Not en az 3 karakter olmalı');
       const go = async () => { const { error } = await sb.from('dn_notes').insert({ problem_id: P.id, body }); if (error) return toast(trErr(error)); $('#notei').value = ''; toast('Notun paylaşıldı'); loadSide(); };
-      if (needLogin(go, 'Not bırakmak için giriş yap.')) go();
+      if (gate(go, 'Not bırakmak için giriş yap.')) go();
     }
   });
   return { refresh() { load(); loadSide(); } };
@@ -313,12 +365,13 @@ let page = null;
 (async () => {
   const { data: { session } } = await sb.auth.getSession();
   user = session?.user || null;
+  await loadConsent();
   hdr();
   if (window.PB) page = problemPage(); else if ($('#trk-page')) page = trackPage();
   page?.refresh();
   sb.auth.onAuthStateChange((_e, s) => {
     const was = user?.id; user = s?.user || null;
-    if (user?.id !== was) { hdr(); page?.refresh(); }
+    if (user?.id !== was) { loadConsent().then(() => { hdr(); page?.refresh(); }); }
   });
 })();
 })();
