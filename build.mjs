@@ -62,7 +62,12 @@ function shell({ title, desc, path: p, body, cat, chips, hero, pb, noindex }) {
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="tr_TR">
 <meta name="theme-color" content="#0f4c4f">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f4c4f'/%3E%3Ccircle cx='22' cy='22' r='4' fill='%23ff5a36'/%3E%3Cpath d='M9 16.5l4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="${BASE}assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${BASE}assets/apple-touch-icon.png">
+<link rel="manifest" href="${BASE}manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Denedim"><meta name="application-name" content="Denedim">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta property="og:image" content="${SITE}/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${BASE}assets/style.css?v=${V}">
@@ -70,7 +75,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <body>
 ${icons}
 <div class="top"><div class="wrap">
- <div class="bar1"><a class="logo" href="${BASE}">denedim<b>.</b></a>
+ <div class="bar1"><a class="logo" href="${BASE}" aria-label="denedim ana sayfa"><img src="${BASE}assets/mark.svg" alt="" width="30" height="30"><span class="wm">denedim<b>.</b></span></a>
   <label class="sbox">${ic('search')}<input id="q" type="search" placeholder="Derdini ara…" aria-label="Sorun ara" autocomplete="off"><div class="sres" id="sres" hidden></div></label>
   <a class="hb" id="trk" href="${BASE}takibim/" aria-label="Takibim">${ic('clock')}<span class="t">Takibim</span></a>
   <button class="hb" id="acct" type="button" aria-label="Hesap">${ic('user')}</button></div>
@@ -99,6 +104,16 @@ fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets/style.css'), css);
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), app);
 fs.copyFileSync('src/vendor/supabase.js', path.join(OUT, 'assets/supabase.js'));
+for (const f of fs.readdirSync('src/brand')) fs.copyFileSync(path.join('src/brand', f), path.join(OUT, 'assets', f));
+fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
+  name: 'Denedim', short_name: 'Denedim', description: 'Ne denedin, işe yaradı mı? Gerçek insanların gerçek deneyimleri.',
+  lang: 'tr', start_url: BASE, scope: BASE, display: 'standalone', background_color: '#0f4c4f', theme_color: '#0f4c4f',
+  icons: [
+    { src: BASE + 'assets/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: BASE + 'assets/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: BASE + 'assets/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2));
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 // Ana sayfa

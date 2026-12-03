@@ -11,7 +11,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .top{background:var(--band);color:#fff;padding:14px 0 0;position:relative;overflow:hidden}
 .top::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,54,.35),transparent 70%);pointer-events:none}
 .bar1{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
-.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;white-space:nowrap;text-decoration:none}.logo b{color:var(--acc)}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.logo img{display:block}
+@media(max-width:420px){.logo .wm{display:none}.logo img{width:34px;height:34px}}.logo b{color:var(--acc)}
 .sbox{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:0 12px;color:rgba(255,255,255,.75);position:relative}
 .sbox input{flex:1;font:inherit;font-size:16px;padding:10px 0;border:0;background:transparent;color:#fff;width:100%}
 .sbox input::placeholder{color:rgba(255,255,255,.6)}
