@@ -127,6 +127,7 @@ const gate = (fn, note) => needLogin(() => needHealth(fn) && fn(), note) && need
 
 /* ---------- Üst bar ---------- */
 async function hdr() {
+  if (!$('#acct')) return;
   $('#acct').innerHTML = ic('user') + (user ? '' : '<span class="t">Giriş</span>');
   const trk = $('#trk');
   trk.querySelector('.dot')?.remove();
@@ -134,7 +135,7 @@ async function hdr() {
   const { count } = await sb.from('dn_trials').select('id', { count: 'exact', head: true }).is('answered_at', null).lte('due_at', new Date().toISOString());
   if (count) trk.insertAdjacentHTML('beforeend', `<span class="dot">${count}</span>`);
 }
-$('#acct').addEventListener('click', () => {
+$('#acct')?.addEventListener('click', () => {
   if (!user) return authSheet('in');
   sheet(`<div class="sh"><h2>Hesabım</h2><button class="x" data-close aria-label="Kapat">${ic('close')}</button></div>
   <p class="muted">${esc(user.email)}</p>
@@ -164,6 +165,7 @@ document.addEventListener('click', async e => {
 /* ---------- Arama ---------- */
 (() => {
   const q = $('#q'), box = $('#sres'), bar = $('#bar1');
+  if (!q) return;
   $('#sbtn').addEventListener('click', () => { bar.classList.add('s'); q.focus(); });
   $('#sx').addEventListener('click', e => { e.preventDefault(); bar.classList.remove('s'); q.value = ''; box.hidden = true; });
   const low = s => s.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/â/g, 'a');
@@ -345,6 +347,11 @@ function trackPage() {
   });
   return { refresh: load };
 }
+
+/* ---------- Yasal sayfalarda Kapat ---------- */
+document.getElementById('back')?.addEventListener('click', e => {
+  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+});
 
 /* ---------- Ana sayfa: kategori filtresi ---------- */
 function homeFilter() {

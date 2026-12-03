@@ -51,7 +51,7 @@ const IDX = cats.flatMap(c => c.problems.map(p => ({ t: p.title, s: p.slug, c: c
 const VB = [['y', 'up', 'Yaradı'], ['b', 'mid', 'Biraz'], ['n', 'down', 'Yaramadı']];
 const legend = `<div class="legend">${VB.map(([c, i, l]) => `<span class="${c}">${ic(i)}${l}</span>`).join('')}</div>`;
 
-function shell({ title, desc, path: p, body, cat, chips, hero, pb, noindex }) {
+function shell({ title, desc, path: p, body, cat, chips, hero, pb, noindex, plain }) {
   const url = SITE + '/' + p;
   return `<!DOCTYPE html>
 <html lang="tr">
@@ -76,7 +76,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 </head>
 <body class="${process.env.HDR || 'v1'}">
 ${icons}
-<div class="top"><div class="wrap">
+${plain ? `<header class="ph"><div class="wrap"><a class="logo" href="${BASE}" aria-label="denedim ana sayfa"><img src="${BASE}assets/favicon.svg" alt="" width="28" height="28"><span class="wm">denedim<b>.</b></span></a><a class="back" href="${BASE}" id="back">${ic('close')}<span>Kapat</span></a></div></header>
+` : `<div class="top"><div class="wrap">
  <div class="bar1" id="bar1"><a class="logo" href="${BASE}" aria-label="denedim ana sayfa"><img src="${BASE}assets/mark.svg" alt="" width="30" height="30"><span class="wm">denedim<b>.</b></span></a>
   <label class="sbox">${ic('search')}<input id="q" type="search" placeholder="Derdini ara…" aria-label="Sorun ara" autocomplete="off"><button class="sx" id="sx" type="button" aria-label="Aramayı kapat">${ic('close')}</button><div class="sres" id="sres" hidden></div></label>
   <button class="hb sbtn" id="sbtn" type="button" aria-label="Ara">${ic('search')}</button>
@@ -86,7 +87,7 @@ ${icons}
  <nav class="cats" aria-label="Kategoriler">${cats.map(c => `<a class="cat" href="${BASE}#${c.slug}"${cat === c.id ? ' aria-current="true"' : ''}>${ic(c.icon)}${esc(c.name)}</a>`).join('')}</nav>
  ${chips ? `<nav class="chips" aria-label="Sorunlar">${chips}</nav>` : '<div style="height:12px"></div>'}
 </div></div>
-<div class="wrap"><main id="main">${body}</main>
+`}<div class="wrap"><main id="main">${body}</main>
 <p class="warn">Buradakiler kullanıcı deneyimidir; tıbbi, veteriner ya da teknik tavsiye değildir. Sağlık şikâyetin sürüyor veya ağırlaşıyorsa doktora başvur, acil durumda 112'yi ara.</p>
 <footer class="foot"><a href="${BASE}kullanim-sartlari/">Kullanım Şartları</a><a href="${BASE}kvkk/">KVKK Aydınlatma</a><a href="${BASE}acik-riza/">Açık Rıza</a><a href="${BASE}gizlilik/">Gizlilik ve Çerezler</a><a href="${BASE}iletisim/">İletişim</a><span>© ${new Date().getFullYear()} Denedim</span></footer></div>
 <div id="sheet"></div>
@@ -169,6 +170,7 @@ write('takibim/index.html', shell({
 const LEGAL = legalPages({ CONTACT, BASE });
 for (const L of LEGAL) write(`${L.slug}/index.html`, shell({
   title: `${L.title} — Denedim`, desc: L.desc, path: `${L.slug}/`,
+  plain: true,
   body: `<article class="prose"><h1 class="t">${esc(L.title)}</h1>${L.html}<p class="muted">Son güncelleme: ${GUNCELLEME}</p></article>`,
 }));
 
