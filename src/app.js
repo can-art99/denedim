@@ -292,6 +292,22 @@ function trackPage() {
   return { refresh: load };
 }
 
+/* ---------- Ana sayfa: kategori filtresi ---------- */
+function homeFilter() {
+  const secs = [...document.querySelectorAll('.cs')];
+  if (!secs.length) return;
+  const tabs = [...document.querySelectorAll('.cat')];
+  const show = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    const cur = secs.some(s => s.dataset.c === h) ? h : secs[0].dataset.c;
+    secs.forEach(s => { s.hidden = s.dataset.c !== cur; });
+    tabs.forEach(t => t.setAttribute('aria-current', t.hash.slice(1) === cur ? 'true' : 'false'));
+  };
+  window.addEventListener('hashchange', show);
+  show();
+}
+homeFilter();
+
 /* ---------- Başlat ---------- */
 let page = null;
 (async () => {

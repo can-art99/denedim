@@ -124,8 +124,8 @@ write('index.html', shell({
   desc: 'Boyun tutulmasından tıkanık lavaboya, günlük dertlerde insanların denediği yöntemler ve gerçekten işe yarayıp yaramadığı. Sen de denediğini oyla.',
   path: '',
   hero: `<div class="hero"><h1>Ne denedin, işe yaradı mı?</h1><p>${total} dertte insanların gerçekten denediği yöntemler. Oyla, takip et, başkalarına yol göster.</p></div>`,
-  body: cats.map(c => `<h2 class="sect" id="${c.slug}">${ic(c.icon)}${esc(c.name)}</h2>
-<div class="grid">${c.problems.map(p => `<a class="pc" href="${BASE}${p.slug}/"><span class="ic">${ic(p.methods[0]?.icon || c.icon)}</span><span>${esc(p.title)}<small>${p.methods.length} yöntem</small></span></a>`).join('')}</div>`).join(''),
+  body: cats.map(c => `<section class="cs" data-c="${c.slug}"><h2 class="sect">${ic(c.icon)}${esc(c.name)}</h2>
+<div class="grid">${c.problems.map(p => `<a class="pc" href="${BASE}${p.slug}/"><span class="ic">${ic(p.methods[0]?.icon || c.icon)}</span><span>${esc(p.title)}<small>${p.methods.length} yöntem</small></span></a>`).join('')}</div></section>`).join(''),
 }));
 
 // Sorun sayfaları
