@@ -72,11 +72,12 @@ ${noindex ? '<meta name="robots" content="noindex">' : ''}
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${BASE}assets/style.css?v=${V}">
 </head>
-<body>
+<body class="${process.env.HDR || 'v1'}">
 ${icons}
 <div class="top"><div class="wrap">
- <div class="bar1"><a class="logo" href="${BASE}" aria-label="denedim ana sayfa"><img src="${BASE}assets/mark.svg" alt="" width="30" height="30"><span class="wm">denedim<b>.</b></span></a>
-  <label class="sbox">${ic('search')}<input id="q" type="search" placeholder="Derdini ara…" aria-label="Sorun ara" autocomplete="off"><div class="sres" id="sres" hidden></div></label>
+ <div class="bar1" id="bar1"><a class="logo" href="${BASE}" aria-label="denedim ana sayfa"><img src="${BASE}assets/mark.svg" alt="" width="30" height="30"><span class="wm">denedim<b>.</b></span></a>
+  <label class="sbox">${ic('search')}<input id="q" type="search" placeholder="Derdini ara…" aria-label="Sorun ara" autocomplete="off"><button class="sx" id="sx" type="button" aria-label="Aramayı kapat">${ic('close')}</button><div class="sres" id="sres" hidden></div></label>
+  <button class="hb sbtn" id="sbtn" type="button" aria-label="Ara">${ic('search')}</button>
   <a class="hb" id="trk" href="${BASE}takibim/" aria-label="Takibim">${ic('clock')}<span class="t">Takibim</span></a>
   <button class="hb" id="acct" type="button" aria-label="Hesap">${ic('user')}</button></div>
  ${hero || ''}

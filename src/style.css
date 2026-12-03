@@ -12,8 +12,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .top::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,90,54,.35),transparent 70%);pointer-events:none}
 .bar1{display:flex;align-items:center;gap:8px;position:relative;z-index:1}
 .logo{font-weight:800;font-size:22px;letter-spacing:-.02em;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}.logo img{display:block}
-@media(max-width:420px){.logo .wm{display:none}.logo img{width:34px;height:34px}}.logo b{color:var(--acc)}
-.sbox{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:0 12px;color:rgba(255,255,255,.75);position:relative}
+.logo b{color:var(--acc)}
+.logo{margin-right:auto}
+.sbox{flex:0 1 440px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:0 12px;color:rgba(255,255,255,.75);position:relative}
 .sbox input{flex:1;font:inherit;font-size:16px;padding:10px 0;border:0;background:transparent;color:#fff;width:100%}
 .sbox input::placeholder{color:rgba(255,255,255,.6)}
 .sres{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);z-index:30;overflow:hidden}
@@ -120,3 +121,14 @@ textarea{min-height:76px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:50;max-width:90vw}
 @media(max-width:420px){.vb button{width:36px;height:36px}.opt{gap:8px;grid-template-columns:34px minmax(0,1fr) auto}.ic{width:34px;height:34px}.hb span.t{display:none}}
 @media(prefers-reduced-motion:reduce){.pb i,.opt{transition:none}.sheet{animation:none}}
+
+.sbtn,.sx{display:none}
+.sx{width:36px;height:36px;border:0;background:none;color:#fff;cursor:pointer;place-items:center;padding:0}
+@media(max-width:600px){
+ .v1 .sbox{display:none}.v1 .sbtn{display:inline-flex}
+ .v1 .bar1.s .sbox{display:flex;flex:1 1 auto}.v1 .bar1.s>:not(.sbox){display:none}.v1 .bar1.s .sx{display:grid}
+ .v2 .bar1{flex-wrap:wrap}.v2 .sbox{order:5;flex:1 1 100%;margin-top:10px}
+}
+@media(max-width:340px){.logo .wm{display:none}}
+.sbox input:focus-visible{outline:none}.sbox:focus-within{box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+.sbox input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}

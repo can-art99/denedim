@@ -109,7 +109,9 @@ document.addEventListener('click', async e => {
 
 /* ---------- Arama ---------- */
 (() => {
-  const q = $('#q'), box = $('#sres');
+  const q = $('#q'), box = $('#sres'), bar = $('#bar1');
+  $('#sbtn').addEventListener('click', () => { bar.classList.add('s'); q.focus(); });
+  $('#sx').addEventListener('click', e => { e.preventDefault(); bar.classList.remove('s'); q.value = ''; box.hidden = true; });
   const low = s => s.toLocaleLowerCase('tr');
   q.addEventListener('input', () => {
     const v = low(q.value.trim());
