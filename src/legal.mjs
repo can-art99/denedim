@@ -1,5 +1,5 @@
 // Denedim yasal sayfaları. Metin değişince GUNCELLEME tarihini de değiştir.
-export const GUNCELLEME = '3 Aralık 2026';
+export const GUNCELLEME = '4 Aralık 2026';
 
 export default function legal({ CONTACT, BASE }) {
   const mail = `<a href="mailto:${CONTACT}">${CONTACT}</a>`;
@@ -20,6 +20,7 @@ export default function legal({ CONTACT, BASE }) {
 <li><b>Hesap güvenliği:</b> şifren (geri çevrilemeyen özet olarak saklanır, biz de göremeyiz) ve oturum bilgilerin.</li>
 <li><b>Kullanım kayıtları:</b> verdiğin oylar ("yaradı / biraz / yaramadı"), başlattığın takipler, takip cevapların ve süre bilgisi, bıraktığın notlar, yöntem önerilerin ve desteklerin; bunların tarih ve saatleri.</li>
 <li><b>Sağlık verisi (özel nitelikli kişisel veri):</b> "Sağlık" kategorisindeki dertlerle ilgili oyların, takiplerin, notların ve önerilerin sağlık durumunla ilgili bilgi içerebilir. Bu kayıtlar <b>yalnızca ayrıca verdiğin açık rızaya dayanarak</b> işlenir (bkz. ${L('acik-riza', 'Açık Rıza Metni')}).</li>
+<li><b>Bildirim bilgileri:</b> bildirimlere izin verirsen, cihazına bildirim gönderebilmemiz için tarayıcının oluşturduğu bildirim adresi ve şifreleme anahtarları.</li>
 <li><b>İşlem güvenliği:</b> IP adresin, tarayıcı ve cihaz bilgilerin, erişim kayıtların. Bunlar sitenin ve veritabanının barındırıldığı hizmet sağlayıcıların sunucu kayıtlarında oluşur.</li>
 </ul>
 <p>Adını, telefonunu, adresini veya kimlik numaranı istemiyoruz. Notlarına kendini ya da başkasını tanıtan bilgi yazmamanı rica ederiz.</p>
@@ -49,6 +50,7 @@ export default function legal({ CONTACT, BASE }) {
 <li><b>Supabase</b>: veritabanı ve üyelik/giriş altyapısı. Sunucular Almanya'da (Frankfurt) bulunur.</li>
 <li><b>GitHub (GitHub Pages)</b>: sitenin barındırılması. Siteyi ziyaret ettiğinde IP adresin ve tarayıcı bilgilerin sunucu kayıtlarında işlenir. Sunucular Türkiye dışında, ağırlıklı olarak ABD'dedir.</li>
 <li><b>E-posta gönderim hizmeti</b>: hesap onayı ve şifre sıfırlama e-postalarının gönderilmesi.</li>
+<li><b>Bildirim hizmetleri</b>: bildirimlere izin verdiysen, bildirimler cihazının üreticisinin hizmeti (Apple, Google veya Mozilla) üzerinden iletilir. Sağlık kategorisindeki bildirimlerde hangi dert için ne denediğin yazmaz.</li>
 </ul>
 <p>Bu sağlayıcıların sunucuları yurt dışında olduğundan verilerin yurt dışına aktarılır; bu aktarım KVKK'nın 9. maddesi çerçevesinde yapılır. Ayrıca, hukuken zorunlu olduğu hallerde yetkili kamu kurum ve kuruluşlarıyla paylaşılabilir.</p>
 <p>Bıraktığın notlar ve toplu sonuçlar sitede herkese açık yayımlanır; notların yanında adın veya e-postan değil, yalnızca "Bir kullanıcı" yazar.</p>

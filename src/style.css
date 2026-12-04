@@ -154,3 +154,6 @@ textarea{min-height:76px;resize:vertical}
 .ph .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px}
 .ph .logo{color:var(--ink)}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--card);text-decoration:none;font-weight:700;font-size:14px}
+.pcard{display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:16px;padding:14px;margin:0 0 14px}
+.pcard>svg{color:var(--ok);margin-top:2px}.pcard p{margin:0 0 8px;font-size:14px;line-height:1.5}.pcard p:last-child{margin:0}
+.sheet .pcard{margin-top:14px}

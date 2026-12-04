@@ -112,6 +112,7 @@ fs.mkdirSync(path.join(OUT, 'fonts'), { recursive: true });
 for (const f of fs.readdirSync('src/fonts')) fs.copyFileSync(path.join('src/fonts', f), path.join(OUT, 'fonts', f));
 fs.writeFileSync(path.join(OUT, 'assets/app.js'), app);
 fs.copyFileSync('src/vendor/supabase.js', path.join(OUT, 'assets/supabase.js'));
+fs.copyFileSync('src/sw.js', path.join(OUT, 'sw.js'));
 for (const f of fs.readdirSync('src/brand')) fs.copyFileSync(path.join('src/brand', f), path.join(OUT, 'assets', f));
 fs.writeFileSync(path.join(OUT, 'manifest.webmanifest'), JSON.stringify({
   name: 'Denedim', short_name: 'Denedim', description: 'Ne denedin, işe yaradı mı? Gerçek insanların gerçek deneyimleri.',

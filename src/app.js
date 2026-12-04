@@ -125,6 +125,64 @@ document.addEventListener('click', async e => {
 });
 const gate = (fn, note) => needLogin(() => needHealth(fn) && fn(), note) && needHealth(fn);
 
+/* ---------- Bildirimler ---------- */
+const push = {
+  ok: 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+  ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  standalone: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+};
+if ('serviceWorker' in navigator) navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {});
+async function pushState() {
+  if (!push.ok) return push.ios && !push.standalone ? 'install' : 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    return sub && Notification.permission === 'granted' ? 'on' : 'off';
+  } catch (_) { return 'off'; }
+}
+const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function enablePush() {
+  if (!user) { afterLogin = enablePush; authSheet('in', 'Bildirimler için giriş yap.'); return false; }
+  const perm = await Notification.requestPermission();
+  if (perm !== 'granted') { toast('Bildirim izni verilmedi'); return false; }
+  try {
+    const { data: key, error: ke } = await sb.rpc('dn_vapid_public'); if (ke || !key) throw ke || new Error('Anahtar alınamadı');
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+    const j = sub.toJSON();
+    const { error } = await sb.rpc('dn_push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+    if (error) throw error;
+    await sb.rpc('dn_push_test');
+    toast('Bildirimler açıldı, deneme bildirimi geliyor');
+    return true;
+  } catch (e) { toast('Bildirim açılamadı: ' + trErr(e)); return false; }
+}
+function pushCard(st) {
+  const t = {
+    on: `<p><b>Bildirimler açık.</b> Cevap zamanı gelince telefonuna haber vereceğiz.</p><button class="btn soft sm" type="button" id="ptest">Deneme bildirimi</button>`,
+    off: `<p><b>Unutma diye haber verelim mi?</b> Denediğin yöntemin cevap zamanı gelince bildirim gönderelim.</p><button class="btn sm" type="button" id="pon">Bildirimleri aç</button>`,
+    install: `<p><b>iPhone'da bildirim için:</b> Safari'de alttaki Paylaş düğmesine dokun, <b>Ana Ekrana Ekle</b>'yi seç. Sonra Denedim'i ana ekrandaki ikondan açıp buradan bildirimleri aç.</p>`,
+    denied: `<p><b>Bildirimler kapalı.</b> Telefonunun Ayarlar → Bildirimler bölümünden Denedim'e izin verirsen açılır.</p>`,
+  }[st];
+  return t ? `<div class="pcard">${ic('clock')}<div>${t}</div></div>` : '';
+}
+async function offerPush() {
+  let shown = false; try { shown = sessionStorage.getItem('dn_push_offer'); } catch (_) {}
+  const st = await pushState();
+  if (shown || !['off', 'install'].includes(st)) return;
+  try { sessionStorage.setItem('dn_push_offer', '1'); } catch (_) {}
+  sheet(`<div class="sh"><h2>Yarın sana soralım mı?</h2><button class="x" data-close aria-label="Kapat">${ic('close')}</button></div>
+  <p style="margin:10px 0 0">Takibe aldın. Cevap zamanı gelince telefonuna bildirim gelirse unutmazsın.</p>
+  ${st === 'off' ? `<div class="acts"><button class="btn" type="button" id="pon">Bildirimleri aç</button><button class="btn soft" type="button" data-close>Şimdi değil</button></div>` : pushCard('install')}`);
+}
+document.addEventListener('click', async e => {
+  const on = e.target.closest('#pon');
+  if (on) { on.disabled = true; const ok = await enablePush(); if (ok) sheet(''); on.disabled = false; page?.refresh?.(); return; }
+  if (e.target.closest('#ptest')) { const { error } = await sb.rpc('dn_push_test'); toast(error ? trErr(error) : 'Deneme bildirimi gönderildi'); }
+});
+
 /* ---------- Üst bar ---------- */
 async function hdr() {
   if (!$('#acct')) return;
@@ -270,7 +328,7 @@ function problemPage() {
     const t = e.target.closest('.try[data-t]');
     if (t) {
       const mid = +t.dataset.t;
-      const go = async () => { const { error } = await sb.rpc('dn_start_trial', { p_method: mid }); if (error) return toast(trErr(error)); toast('Takibe alındı, ertesi gün soracağız'); await load(); hdr(); };
+      const go = async () => { const { error } = await sb.rpc('dn_start_trial', { p_method: mid }); if (error) return toast(trErr(error)); toast('Takibe alındı, ertesi gün soracağız'); await load(); hdr(); offerPush(); };
       if (gate(go, 'Takip başlatmak için giriş yap.')) go();
       return;
     }
@@ -316,13 +374,14 @@ function trackPage() {
     }
     const { data, error } = await sb.from('dn_trials').select('id,method_id,started_at,due_at,answered_at,dn_methods(name,icon,dn_problems(title,slug))').order('started_at', { ascending: false }).limit(50);
     if (error) { $('#trk-page').innerHTML = `<p class="msg err">${esc(trErr(error))}</p>`; return; }
-    rows = data || []; render();
+    rows = data || []; pst = await pushState(); render();
   }
+  let pst = 'unsupported';
   function render() {
     const now = new Date();
     const rank = r => r.answered_at ? 2 : new Date(r.due_at) <= now ? 0 : 1;
     const list = [...rows].sort((a, b) => rank(a) - rank(b));
-    $('#trk-page').innerHTML = list.length ? list.map(r => {
+    $('#trk-page').innerHTML = pushCard(pst) + (list.length ? list.map(r => {
       const m = r.dn_methods, p = m?.dn_problems, k = rank(r), s = sel[r.id] || {};
       return `<div class="ti${k === 0 ? ' due' : ''}"><div class="tl"><div class="ic">${ic(m?.icon || 'plus')}</div><div>
         <div class="tq">${k === 0 ? `<a href="${base}${esc(p?.slug)}/">${esc(p?.title)}</a> için <b>${esc(m?.name)}</b> işe yaradı mı?` : `${esc(m?.name)} · <a href="${base}${esc(p?.slug)}/">${esc(p?.title)}</a>`}</div>
@@ -331,7 +390,7 @@ function trackPage() {
           <p class="lbl">Ne kadar sürede?</p><div class="dur" data-i="${r.id}">${DUR.map((d, j) => `<button type="button" data-d="${j}" aria-pressed="${s.d === j}">${d}</button>`).join('')}</div>
           <p style="margin:12px 0 0"><button class="btn" type="button" data-save="${r.id}"${s.v ? '' : ' disabled'}>Kaydet</button></p>`
         : k === 2 ? `<div class="done">${ic('check')}Cevaplandı · takipli deneyim olarak eklendi</div>` : ''}</div>`;
-    }).join('') : `<p class="emp">Henüz takip ettiğin bir şey yok. Bir sorunun sayfasında yöntemin altındaki "Şimdi deniyorum"a dokun.</p>`;
+    }).join('') : `<p class="emp">Henüz takip ettiğin bir şey yok. Bir sorunun sayfasında yöntemin altındaki "Şimdi deniyorum"a dokun.</p>`);
   }
   document.addEventListener('click', async e => {
     if (e.target.closest('#tlog')) { afterLogin = load; authSheet('in'); return; }
